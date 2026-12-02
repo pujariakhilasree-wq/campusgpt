@@ -66,3 +66,10 @@ def test_rename_conversation():
     cid = database.create_conversation("Old")
     database.rename_conversation(cid, "New name")
     assert database.list_conversations()[0]["title"] == "New name"
+
+
+def test_conversations_are_private_to_their_owner():
+    database.create_conversation("Mine", owner_id="alice")
+    database.create_conversation("Theirs", owner_id="bob")
+    titles = [c["title"] for c in database.list_conversations("alice")]
+    assert titles == ["Mine"]

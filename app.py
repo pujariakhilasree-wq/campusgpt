@@ -1,5 +1,7 @@
 """CampusGPT - Streamlit app (Stage 10: chat + document question answering)."""
 
+import uuid
+
 import streamlit as st
 
 from src import config, database, documents, llm, rag
@@ -32,6 +34,9 @@ DEFAULTS = {
 for name, value in DEFAULTS.items():
     if name not in st.session_state:
         st.session_state[name] = value
+
+if "owner_id" not in st.session_state:
+    st.session_state.owner_id = uuid.uuid4().hex if config.PUBLIC_MODE else "local"
 
 
 # ---------- Button actions (run before the page redraws) ----------
@@ -122,7 +127,7 @@ def render_sidebar() -> None:
 
         st.divider()
         st.subheader("Chat history")
-        conversations = database.list_conversations()
+        conversations = database.list_conversations(st.session_state.owner_id)
         if not conversations:
             st.caption("No saved chats yet.")
         for conv in conversations[:30]:
@@ -202,7 +207,9 @@ def handle_prompt(prompt: str, history: list[dict]) -> None:
 
     answer, sources = outcome
     if st.session_state.conversation_id is None:
-        st.session_state.conversation_id = database.create_conversation(prompt[:50])
+        st.session_state.conversation_id = database.create_conversation(
+            prompt[:50], st.session_state.owner_id
+        )
     conversation_id = st.session_state.conversation_id
     database.add_message(conversation_id, "user", prompt)
     database.add_message(conversation_id, "assistant", answer, sources)

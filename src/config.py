@@ -28,3 +28,6 @@ MAX_MESSAGE_CHARS = 2000
 def has_api_key() -> bool:
     """Return True if an API key is configured."""
     return bool(ANTHROPIC_API_KEY)
+
+# On a public deployment, give every visitor a private chat history
+PUBLIC_MODE = os.getenv("PUBLIC_MODE", "").strip().lower() in ("1", "true", "yes")

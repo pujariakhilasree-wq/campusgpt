@@ -51,24 +51,31 @@ def init_db() -> None:
             );
             """
         )
+        columns = [row["name"] for row in conn.execute("PRAGMA table_info(conversations)")]
+        if "owner_id" not in columns:
+            conn.execute(
+                "ALTER TABLE conversations ADD COLUMN owner_id TEXT NOT NULL DEFAULT 'local'"
+            )
 
 
-def create_conversation(title: str = "New chat") -> int:
-    """Create a conversation and return its id."""
+def create_conversation(title: str = "New chat", owner_id: str = "local") -> int:
+    """Create a conversation for an owner and return its id."""
     title = (title or "New chat").strip()[:80]
     with get_connection() as conn:
         cursor = conn.execute(
-            "INSERT INTO conversations (title, created_at) VALUES (?, ?)",
-            (title, _now()),
+            "INSERT INTO conversations (title, created_at, owner_id) VALUES (?, ?, ?)",
+            (title, _now(), owner_id),
         )
         return cursor.lastrowid
 
 
-def list_conversations() -> list[dict]:
-    """Return all conversations, newest first."""
+def list_conversations(owner_id: str = "local") -> list[dict]:
+    """Return one owner's conversations, newest first."""
     with get_connection() as conn:
         rows = conn.execute(
-            "SELECT id, title, created_at FROM conversations ORDER BY id DESC"
+            "SELECT id, title, created_at FROM conversations "
+            "WHERE owner_id = ? ORDER BY id DESC",
+            (owner_id,),
         ).fetchall()
     return [dict(row) for row in rows]
 
