@@ -103,4 +103,12 @@ The tests need no API key. They cover the database, document validation and chun
 
 ## License
 
-For learning and portfolio use.
+# 🎓 CampusGPT: AI-Powered Smart Campus Assistant
+
+CampusGPT is a chatbot for college students. ... says so instead of guessing.
+
+**Live demo:** https://campusgpt-akhilasree.streamlit.app
+
+> The public demo runs with AI answers switched off ...
+
+## Features
