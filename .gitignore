@@ -1,0 +1,17 @@
+# Virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets (NEVER commit these)
+.env
+
+# Local data: uploaded files and chat database
+data/
+*.db
+
+# Editor settings
+.vscode/

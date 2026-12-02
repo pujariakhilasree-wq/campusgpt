@@ -1,0 +1,6 @@
+anthropic
+streamlit
+pypdf
+python-dotenv
+pytest
+scikit-learn
