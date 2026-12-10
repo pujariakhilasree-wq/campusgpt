@@ -4,9 +4,10 @@ import uuid
 
 import streamlit as st
 
-from src import config, database, documents, llm, rag
+from src import config, database, documents, llm, rag, styles
 
 st.set_page_config(page_title="CampusGPT", page_icon="🎓", layout="wide")
+styles.inject_css()
 
 SUGGESTED_QUESTIONS = [
     "How do I prepare for a campus placement drive?",
@@ -100,10 +101,16 @@ def render_sidebar() -> None:
         st.button("➕ New chat", on_click=start_new_chat, key="new_chat")
 
         if not config.has_api_key():
-            st.warning(
-                "AI answers are off: no API key found. Document search still works. "
-                "Add ANTHROPIC_API_KEY to your .env file to turn AI answers on."
-            )
+            if config.PUBLIC_MODE:
+                st.info(
+                    "AI answers are not enabled in this demo. Document search is "
+                    "fully working: upload a PDF or TXT file and ask questions about it."
+                )
+            else:
+                st.warning(
+                    "AI answers are off: no API key found. Document search still works. "
+                    "Add ANTHROPIC_API_KEY to your .env file to turn AI answers on."
+                )
 
         st.divider()
         st.subheader("📄 Documents")
@@ -224,34 +231,29 @@ def show_message(message: dict) -> None:
             st.caption(f"Sources: {message['sources']}")
 def render_landing() -> None:
     """Welcome screen shown before the first message."""
-    st.markdown("## 🎓 Welcome to CampusGPT")
-    st.write(
-        "Your AI-powered smart campus assistant. Ask about academics, placements "
-        "and interviews, or upload your college documents and get answers with "
-        "page references."
+    st.markdown(
+        '<div class="hero-title">What would you like to know?</div>',
+        unsafe_allow_html=True,
     )
-
-    features = [
-        ("📄", "Ask your documents", "Upload PDF or TXT files. Answers come with file and page references."),
-        ("💼", "Placement help", "Practise interview questions and get career guidance."),
-        ("🧠", "Learn simply", "Technical concepts explained in plain language with examples."),
-    ]
-    for column, (icon, title, text) in zip(st.columns(3), features):
-        with column:
-            with st.container(border=True):
-                st.markdown(f"**{icon} {title}**")
-                st.caption(text)
-
-    st.markdown("**Try asking:**")
+    st.markdown(
+        '<div class="hero-sub">Search your college documents or get help with '
+        "placements and interviews.</div>",
+        unsafe_allow_html=True,
+    )
+    columns = st.columns(2)
     for index, question in enumerate(SUGGESTED_QUESTIONS):
-        st.button(
-            question,
-            key=f"suggestion_{index}",
-            on_click=pick_suggestion,
-            args=(question,),
-        )
+        with columns[index % 2]:
+            st.button(
+                question,
+                key=f"suggestion_{index}",
+                on_click=pick_suggestion,
+                args=(question,),
+                use_container_width=True,
+            )
+
+
 def render_chat() -> None:
-    
+    st.markdown(styles.TOPBAR_HTML, unsafe_allow_html=True)
 
     conversation_id = st.session_state.conversation_id
     messages = database.get_messages(conversation_id) if conversation_id else []
