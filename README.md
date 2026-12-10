@@ -2,6 +2,10 @@
 
 CampusGPT is a chatbot for college students. It answers questions about academics, placements and interview preparation, and it can answer questions from uploaded college documents (PDF and TXT) with file and page references. When the answer is not in the documents, it says so instead of guessing.
 
+**Live demo:** https://campusgpt-akhilasree.streamlit.app
+
+> The public demo runs with AI answers switched off (no paid API key), so it demonstrates document search with page-referenced sources. Chat history on the free host is temporary and may reset when the app restarts.
+
 ## Features
 
 - **Chat interface** built with Streamlit: sidebar, chat history, suggested questions, loading indicators and clear/delete chat options
